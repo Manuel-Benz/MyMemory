@@ -267,6 +267,16 @@
     .von-2 { box-shadow: inset 0 -8px 0 var(--farbe-p2); }
     /* QR-Code: schwarz auf weiss, sonst liest ihn kein Handy — auch im Dunkelmodus */
     .qr { background: #FFFFFF; padding: 8px; border-radius: var(--radius); }
+    .qr > svg { display: block; width: 100%; height: auto; }
+    /* QR-Fenster: so breit, wie Fenster und Höhe hergeben — am Beamer zählt jeder
+       Zentimeter. Abgezogen wird, was daneben (6rem Ränder) bzw. darüber und darunter
+       steht (19rem: Ränder, Titel, Link, Knöpfe). */
+    .qr-breite { width: max(12rem, min(calc(100vw - 6rem), calc(100vh - 19rem))); /* ohne dvh (Safari < 15.4) */
+      width: max(12rem, min(calc(100vw - 6rem), calc(100dvh - 19rem))); max-width: 100%; }
+    /* Aufdeckzeit in der Anzeigetafel: Uhr, kürzer, Wert, länger */
+    .zeit { display: inline-flex; align-items: center; gap: 2px; color: var(--text-2); font-size: 15px; white-space: nowrap; }
+    .zeit .symbol { width: 28px; height: 28px; font-size: 18px; line-height: 1; }
+    .zeit .symbol:disabled { opacity: .35; cursor: default; background: transparent; color: var(--text-2); }
     }
 
     /* Spielfeld: Spaltenzahl passt sich der Kartenzahl an (immer ALLE Paare der Datei) */
@@ -489,8 +499,8 @@
         hideExamples: 'Beispiele ausblenden',
         examplesShown: { an: 'Anzeigen', aus: 'Ausblenden' },
         emptyList: 'Noch nichts da — oben ein Memory erstellen oder eine Datei hierher ziehen.',
-        storedHint: 'Gespeichert in diesem Browser. Zum Teilen: Direktlink oder QR-Code — darin steckt das ganze Memory. Memories und Ordner lassen sich per Ziehen umhängen.',
-        storedHintDir: (name) => `Gespeichert als Dateien im Ordner «${name}». Teilen per Direktlink oder QR-Code; umhängen per Ziehen.`,
+        storedHint: 'Gespeichert in diesem Browser. Ein Klick zeigt QR-Code und Direktlink zum Teilen — darin steckt das ganze Memory; ▶ startet das Spiel. Memories und Ordner lassen sich per Ziehen umhängen.',
+        storedHintDir: (name) => `Gespeichert als Dateien im Ordner «${name}». Ein Klick zeigt QR-Code und Direktlink, ▶ startet das Spiel; umhängen per Ziehen.`,
         importHintDir: (name) => `Importierte Memories landen als .txt im Ordner «${name}».`,
         dirOffer: 'Die Memories können auch als Dateien in einem Ordner auf dem Computer liegen (wie in MyVoci) — dann bleiben sie, wenn der Browser aufräumt.',
         dirChoose: 'Ordner wählen',
@@ -515,7 +525,7 @@
         exportAll: 'Alle Memories als ZIP herunterladen',
         exportOne: 'Als .txt herunterladen',
         copyLink: 'Direktlink kopieren',
-        showQr: 'QR-Code anzeigen',
+        play: 'Spielen',
         edit: 'Bearbeiten',
         del: 'Löschen',
         linkCopied: 'Direktlink kopiert!',
@@ -582,6 +592,9 @@
         newGame: 'Neues Spiel',
         gameOver: 'Spiel beendet!',
         editName: 'Name ändern',
+        showTime: 'So lange bleiben zwei Karten offen, die nicht zusammenpassen',
+        shorter: 'Kürzer',
+        longer: 'Länger',
         wins: (name) => `${name} gewinnt! 🎉`,
         draw: 'Unentschieden! 🤝',
         playAgain: 'Nochmal spielen',
@@ -646,8 +659,8 @@
         hideExamples: 'Hide examples',
         examplesShown: { an: 'Show', aus: 'Hide' },
         emptyList: 'Nothing here yet — create a memory above or drag a file here.',
-        storedHint: 'Stored in this browser. To share: direct link or QR code — the whole memory is inside it. Memories and folders can be moved by dragging.',
-        storedHintDir: (name) => `Stored as files in the folder “${name}”. Share via direct link or QR code; move things by dragging.`,
+        storedHint: 'Stored in this browser. A click shows the QR code and direct link for sharing — the whole memory is inside it; ▶ starts the game. Memories and folders can be moved by dragging.',
+        storedHintDir: (name) => `Stored as files in the folder “${name}”. A click shows the QR code and direct link, ▶ starts the game; move things by dragging.`,
         importHintDir: (name) => `Imported memories are saved as .txt in the folder “${name}”.`,
         dirOffer: 'Your memories can also live as files in a folder on this computer (like in MyVoci) — then they survive a browser clean-up.',
         dirChoose: 'Choose folder',
@@ -671,7 +684,7 @@
         exportAll: 'Download all memories as a ZIP',
         exportOne: 'Download as .txt',
         copyLink: 'Copy direct link',
-        showQr: 'Show QR code',
+        play: 'Play',
         edit: 'Edit',
         del: 'Delete',
         linkCopied: 'Direct link copied!',
@@ -735,6 +748,9 @@
         newGame: 'New game',
         gameOver: 'Game over!',
         editName: 'Change name',
+        showTime: 'How long two cards that do not match stay open',
+        shorter: 'Shorter',
+        longer: 'Longer',
         wins: (name) => `${name} wins! 🎉`,
         draw: "It's a draw! 🤝",
         playAgain: 'Play again',
@@ -1450,13 +1466,23 @@
     const LABEL = 'kopf';
     const INPUT = 'feld';
 
-    const Modal = ({ children, onClose }) => (
-      <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ background: 'var(--schleier)' }} onClick={onClose}>
-        <div className="kachel p-6 sm:p-8 max-w-md w-full" style={{ boxShadow: 'var(--schatten)' }} onClick={(e) => e.stopPropagation()}>
-          {children}
+    // `fit`: das Fenster richtet sich nach seinem Inhalt (QR-Code) statt nach max-w-md
+    const Modal = ({ children, onClose, fit = false }) => {
+      // Esc schliesst wie ein Klick daneben (nur wo es ein Schliessen gibt)
+      useEffect(() => {
+        if (!onClose) return;
+        const esc = (e) => { if (e.key === 'Escape') onClose(); };
+        document.addEventListener('keydown', esc);
+        return () => document.removeEventListener('keydown', esc);
+      }, [onClose]);
+      return (
+        <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ background: 'var(--schleier)' }} onClick={onClose}>
+          <div className={`kachel p-6 sm:p-8 max-h-full overflow-y-auto ${fit ? 'max-w-full' : 'max-w-md w-full'}`} style={{ boxShadow: 'var(--schatten)' }} onClick={(e) => e.stopPropagation()}>
+            {children}
+          </div>
         </div>
-      </div>
-    );
+      );
+    };
 
     // prompt()/confirm() des Browsers sehen fremd aus und frieren die Seite ein —
     // dieselben zwei Fragen als Modal, gesteuert über einen `dialog`-Zustand:
@@ -1518,14 +1544,14 @@
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
       </Icon>
     );
-    const QrIcon = () => (
+    const ClockIcon = () => (
       <Icon>
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <path d="M14 14.5h3.5V18H14z" />
-        <path d="M18.5 18.5H21V21h-2.5z" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
       </Icon>
+    );
+    const PlayIcon = () => (
+      <Icon><path d="M7 4.5v15l12-7.5z" /></Icon>
     );
     const PenIcon = () => (
       <Icon><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z" /></Icon>
@@ -1572,7 +1598,9 @@
 
     // ---------- QR-Code-Dialog ----------
 
-    const QrModal = ({ title, url, onClose, onCopy }) => {
+    // Auch das Fenster, das ein Klick auf ein Memory öffnet: meist wird es geteilt
+    // (Beamer, Link in den Chat), gespielt wird auf den Geräten der Klasse.
+    const QrModal = ({ title, url, onClose, onCopy, onPlay }) => {
       const svg = useMemo(() => {
         try {
           const qr = window.qrcode(0, 'M');
@@ -1585,25 +1613,31 @@
       }, [url]);
 
       return (
-        <Modal onClose={onClose}>
-          <h2 className="text-xl font-bold text-center mb-4">{title}</h2>
-          {svg ? (
-            <div className="flex justify-center mb-4">
-              <div className="qr [&>svg]:w-56 [&>svg]:h-56" dangerouslySetInnerHTML={{ __html: svg }} />
+        <Modal onClose={onClose} fit={!!svg}>
+          {/* Alles in der Breite des Codes: Link und Knöpfe machen das Fenster nicht breiter */}
+          <div className={svg ? 'qr-breite' : ''}>
+            <h2 className="text-xl font-bold text-center mb-4">{title}</h2>
+            {svg ? (
+              <div className="qr mb-4" dangerouslySetInnerHTML={{ __html: svg }} />
+            ) : (
+              <div className="text-center text-rot mb-4">
+                {t('qrTooBig')}
+              </div>
+            )}
+            <div className="text-xs text-text-3 break-all max-h-16 overflow-y-auto mb-4">{url}</div>
+            {/* Schmal (Handy) steht «Link kopieren» allein in der ersten Reihe, die
+                anderen zwei teilen sich die zweite — statt eines einzelnen Nachzüglers */}
+            <div className="flex flex-wrap gap-2">
+              <button onClick={onCopy} className={`flex-[1_1_12rem] ${BTN_PRIMARY}`}>
+                {t('copyLinkBtn')}
+              </button>
+              <button onClick={onPlay} className={`flex-[1_0_auto] ${BTN_SECONDARY}`}>
+                {t('play')}
+              </button>
+              <button onClick={onClose} className={`flex-[1_0_auto] ${BTN_NEUTRAL}`}>
+                {t('close')}
+              </button>
             </div>
-          ) : (
-            <div className="text-center text-rot mb-4">
-              {t('qrTooBig')}
-            </div>
-          )}
-          <div className="text-xs text-text-3 break-all max-h-16 overflow-y-auto mb-4">{url}</div>
-          <div className="flex gap-2">
-            <button onClick={onCopy} className={`flex-1 ${BTN_PRIMARY}`}>
-              {t('copyLinkBtn')}
-            </button>
-            <button onClick={onClose} className={BTN_NEUTRAL}>
-              {t('close')}
-            </button>
           </div>
         </Modal>
       );
@@ -1859,7 +1893,7 @@
     // ---------- Auswahlseite ----------
     const Selection = ({ own, folders, onOpen, onEdit, onNew, onImport, onDelete, folderApi, link, backup }) => {
       const [toast, setToast] = useState(null);
-      const [qr, setQr] = useState(null); // { title, url }
+      const [qr, setQr] = useState(null); // { memory, url }
       const [createOpen, setCreateOpen] = useState(false);
       const [examplesShown, setExamplesShown] = useExamplesShown();
       const [openDirs, setOpenDirs] = useState(loadOpen);
@@ -1905,7 +1939,13 @@
       };
 
       const copyLink = async (memory) => copyText(await directLink(memory), t('linkCopied'));
-      const showQr = async (memory) => setQr({ title: memory.title, url: await directLink(memory) });
+      // Der Link entsteht asynchron: nur der zuletzt angeklickte darf das Fenster füllen
+      const qrAsked = useRef(null);
+      const showQr = async (memory) => {
+        qrAsked.current = memory;
+        const url = await directLink(memory);
+        if (qrAsked.current === memory) setQr({ memory, url });
+      };
 
       // Ein Memory als .txt herunterladen — dieselbe Datei, die der Import frisst
       const exportOne = (memory) => {
@@ -2099,12 +2139,13 @@
       };
 
       // Kompakte Liste (DESIGN.md): Name in fester Spalte, die Anzahl direkt
-      // dahinter — so stehen die Zahlen untereinander. Die ganze Zeile startet
-      // das Spiel, die Symbolknöpfe fangen ihren Klick selbst ab (IconButton).
+      // dahinter — so stehen die Zahlen untereinander. Die ganze Zeile öffnet
+      // QR-Code und Link (meist wird geteilt, nicht gespielt), ▶ startet das
+      // Spiel; die Symbolknöpfe fangen ihren Klick selbst ab (IconButton).
       const row = (memory, deletable) => (
         <div
           key={memory.id}
-          onClick={() => onOpen(memory)}
+          onClick={() => showQr(memory)}
           className="liste-zeile cursor-pointer"
           {...(deletable ? dragProps({ kind: 'memory', id: memory.id, dir: memory.dir || '' }) : {})}
         >
@@ -2115,7 +2156,7 @@
           </span>
           <IconButton onClick={() => exportOne(memory)} title={t('exportOne')} extra="hidden sm:inline-flex"><DownloadIcon /></IconButton>
           <IconButton onClick={() => copyLink(memory)} title={t('copyLink')}><LinkIcon /></IconButton>
-          <IconButton onClick={() => showQr(memory)} title={t('showQr')}><QrIcon /></IconButton>
+          <IconButton onClick={() => onOpen(memory)} title={t('play')}><PlayIcon /></IconButton>
           {deletable && (
             <IconButton onClick={() => onEdit(memory)} title={t('edit')}><PenIcon /></IconButton>
           )}
@@ -2255,8 +2296,9 @@
           {dialog && <AskModal dialog={dialog} onClose={() => setDialog(null)} />}
           {qr && (
             <QrModal
-              title={qr.title} url={qr.url}
+              title={qr.memory.title} url={qr.url}
               onClose={() => setQr(null)}
+              onPlay={() => { setQr(null); onOpen(qr.memory); }}
               onCopy={() => copyText(qr.url, t('linkCopied'))}
             />
           )}
@@ -2457,6 +2499,14 @@
       );
     };
 
+    // Aufdeckzeit: wie lange zwei Karten offen bleiben, die kein Paar sind. Bei
+    // schwierigen Aufgaben reichen 2.5 s nicht zum Nachrechnen — die Klasse stellt
+    // es selbst ein, gemerkt pro Gerät.
+    const SHOW_KEY = 'mymemory_zeit';
+    const SHOW_STEPS = [1.5, 2.5, 4, 6, 8, 12]; // Sekunden
+    const SHOW_DEFAULT = 2.5;
+    const loadShow = () => { const s = readLocal(SHOW_KEY); return SHOW_STEPS.includes(s) ? s : SHOW_DEFAULT; };
+
     // ---------- Das Memory-Spiel ----------
     // Es werden immer ALLE Paare der Datei gespielt: Kachelzahl = 2 × Paare.
     const MemoryGame = ({ title, allPairs, onBack }) => {
@@ -2487,7 +2537,23 @@
           onChange={(v) => setNames((prev) => ({ ...prev, [n]: v }))}
         />
       );
+      const playerBox = (n) => (
+        <div className={`spieler flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors min-w-0 ${
+          n === 1 ? 'justify-self-end' : 'justify-self-start col-start-3 row-start-1 flex-row-reverse'
+        } ${currentPlayer === n && !isGameComplete ? `dran-${n}` : ''}`}>
+          <span className={`punkt punkt-${n}`} />
+          {nameField(n)}
+        </div>
+      );
       const [isChecking, setIsChecking] = useState(false);
+      const [showTime, setShowTime] = useState(loadShow);
+      const showIndex = SHOW_STEPS.indexOf(showTime);
+      const stepShow = (d) => {
+        const next = SHOW_STEPS[showIndex + d];
+        if (next === undefined) return;
+        setShowTime(next);
+        writeLocal(SHOW_KEY, next);
+      };
 
       // Eine Schriftgrösse für alle Kacheln, bestimmt vom längsten Eintrag.
       // Gemessen wird an den Paaren, nicht an den gemischten Karten — sonst
@@ -2540,7 +2606,7 @@
             setFlippedCards([]);
             setCurrentPlayer(p => (p === 1 ? 2 : 1));
             setIsChecking(false);
-          }, 2500);
+          }, showTime * 1000); // gilt ab dem nächsten Zug, ein laufender läuft aus
         }
         return () => clearTimeout(timer);
       }, [flippedCards]);
@@ -2589,14 +2655,22 @@
                 Spielfarbe als Fläche und Punkt, die Zahl bleibt in --text: Spielfarbe 1
                 (Budapest: Rosa) erreicht als Schrift auf Weiss nur 2:1 */}
             <div className={`${CARD} px-3 py-2 sm:px-4 mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4`}>
-              {[1, 2].map((n) => (
-                <div key={n} className={`spieler flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors min-w-0 ${
-                  n === 1 ? 'justify-self-end' : 'justify-self-start col-start-3 row-start-1 flex-row-reverse'
-                } ${currentPlayer === n && !isGameComplete ? `dran-${n}` : ''}`}>
-                  <span className={`punkt punkt-${n}`} />
-                  {nameField(n)}
+              {playerBox(1)}
+              {/* Die Aufdeckzeit steht ab 768 px rechts aussen in der Spalte von
+                  Spieler 2 (die Spalte rechnet beide mit, nichts überlappt); darunter
+                  löst sich die Hülle auf (`contents`) und die Zeit rutscht in eine
+                  zweite Zeile — neben zwei Namen und dem Stand hat sie keinen Platz. */}
+              <div className="contents md:flex md:col-start-3 md:row-start-1 md:items-center md:gap-3 md:min-w-0">
+                {playerBox(2)}
+                <div className="zeit col-start-1 col-span-3 row-start-2 justify-self-center md:ml-auto" title={t('showTime')}>
+                  <ClockIcon />
+                  <button className="symbol" onClick={() => stepShow(-1)} disabled={showIndex <= 0}
+                    title={t('shorter')} aria-label={t('shorter')}>−</button>
+                  <output className="tabular-nums min-w-[2.6rem] text-center" aria-live="polite">{showTime} s</output>
+                  <button className="symbol" onClick={() => stepShow(1)} disabled={showIndex >= SHOW_STEPS.length - 1}
+                    title={t('longer')} aria-label={t('longer')}>+</button>
                 </div>
-              ))}
+              </div>
               <div className="col-start-2 row-start-1 text-3xl sm:text-4xl font-bold tabular-nums whitespace-nowrap">
                 {scores.player1}<span className="text-text-3 mx-2">:</span>{scores.player2}
               </div>

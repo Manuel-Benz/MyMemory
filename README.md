@@ -115,6 +115,13 @@ bleiben im Browser dieses einen Spiels: „Nochmal spielen" behält sie, der Weg
 über „Übersicht" setzt sie zurück. Geteilt werden sie nie — sie stecken weder im
 Memory noch im Link.
 
+## Aufdeckzeit
+
+Zwei Karten, die nicht zusammenpassen, bleiben 2.5 s offen. Rechts in der
+Anzeigetafel (auf dem Handy darunter) lässt sich das mit **− / +** zwischen 1.5 und
+12 s einstellen — für schwierige Aufgaben, bei denen man länger nachrechnen will.
+Das Gerät merkt sich die Wahl; sie gilt ab dem nächsten Zug.
+
 ## Exportieren und sichern
 
 - Der **Pfeil nach unten** neben einem Memory lädt es als `.txt` herunter —
@@ -129,13 +136,14 @@ Memory noch im Link.
 
 ## Teilen mit der Klasse
 
-Neben jedem Memory:
-
-- **Direktlink kopieren** (Kettensymbol) – das komplette Memory steckt komprimiert im
-  Link selbst (im `#`-Fragment, verlässt den Browser nicht Richtung Server).
-  SuS klicken und spielen sofort; das Memory bleibt danach in ihrem Browser unter
-  „Meine Memories" (ein korrigierter Link ersetzt es).
-- **QR-Code anzeigen** (QR-Symbol) – derselbe Link als QR-Code, z.B. für den Beamer.
+- **Klick auf ein Memory** öffnet QR-Code und Direktlink — der Code füllt das
+  Fenster, gemacht für den Beamer. Darunter „Link kopieren", „Spielen", „Schliessen".
+- **Direktlink kopieren** (Kettensymbol neben dem Memory) – ohne Umweg über das
+  Fenster. Das komplette Memory steckt komprimiert im Link selbst (im `#`-Fragment,
+  verlässt den Browser nicht Richtung Server). SuS klicken und spielen sofort; das
+  Memory bleibt danach in ihrem Browser unter „Meine Memories" (ein korrigierter
+  Link ersetzt es).
+- **▶** neben dem Memory startet das Spiel direkt.
 
 Die Beispiele (Wurzeln, Hauptstädte Europas) sind fest in die App eingebaut.
 Ordner sind reine Browser-Ordnung und stecken **nicht** im Link — geteilt wird

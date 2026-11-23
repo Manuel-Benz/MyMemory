@@ -116,6 +116,12 @@ Deploy = `git push` auf `main` (GitHub Pages).
   SVG-Filter in den Schablonen (Hof = radialer Verlauf): jeder Filter wird pro Element
   gerastert und bremst. Frei stehender Text auf dem Rand (auch Titel, Lade-/Fehlertext): `.frei`;
   Knöpfe darauf: `.auf-rand` (deckend, Hover als Schleier).
+- **Klick aufs Memory teilt** (`showQr`): die Zeile öffnet `QrModal` (QR-Code über
+  `.qr-breite` so gross, wie Fensterbreite und -höhe erlauben; Knöpfe Link kopieren /
+  Spielen / Schliessen; jedes `Modal` mit `onClose` schliesst auch per Esc), ▶ (`PlayIcon`) in der Zeile startet direkt. Ein Link `#m=`
+  führt weiterhin direkt ins Spiel.
+- **Aufdeckzeit** (`SHOW_STEPS`, `mymemory_zeit`): − / + in der Anzeigetafel, ab
+  768 px rechts in der Spalte von Spieler 2, darunter zweite Zeile (`contents`).
 - **Beispiele ausblendbar** (`mymemory_beispiele`, `useExamplesShown`): Auge-Knopf an der
   Liste, zurück über die Einstellungen.
 - **Spielfarben:** Spieler 1 = `--spiel-1`, Spieler 2 =

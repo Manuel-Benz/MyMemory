@@ -110,6 +110,13 @@ Dazugekommen:
   Kopfzeile auf dem Handy. Die Namen leben nur in der Spielkomponente: «Nochmal
   spielen» behält sie, der Weg über die Übersicht räumt sie ab. Weder im Memory
   noch im Link.
+- **Teilen zuerst** (23.11.2026): ein Klick auf ein Memory öffnet QR-Code und
+  Link (meist wird geteilt, gespielt wird auf den Geräten der Klasse), dort auch
+  «Spielen»; ▶ in der Zeile startet direkt. Der QR-Code wächst mit dem Fenster
+  (`.qr-breite`: Breite und Höhe begrenzen), 539 statt 224 px bei 1280×843.
+- **Aufdeckzeit einstellbar** (23.11.2026): − / + rechts in der Anzeigetafel
+  (Handy: zweite Zeile), Stufen 1.5–12 s, Standard 2.5 s, pro Gerät gemerkt
+  (`mymemory_zeit`). Gilt nur für Karten ohne Paar.
 - **Symbole** als einfache 2D-Strichzeichnungen (SVG) statt Emoji — die kamen je
   nach System als bunte 3D-Bildchen.
 
