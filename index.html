@@ -9,12 +9,15 @@
   <!-- My-Designsystem: Kopie aus ~/MySuite (design/HERKUNFT.txt), hier nie ändern -->
   <link rel="stylesheet" href="design/css/my-tokens.css" />
   <link rel="stylesheet" href="design/css/my-schemen.css" />
+  <!-- In MyPath eingebettet liegt der Speicher dort (window.mySpeicher), sonst im Browser.
+       Muss vor allem anderen laden. -->
+  <script src="design/js/my-einbettung.js"></script>
   <script>
     // Schema, Ton und Hell/Dunkel stehen am <html>, bevor irgendetwas
     // gezeichnet wird — sonst blitzt beim Laden kurz das Standardschema auf.
     // Dieselben Schlüssel liest die App unten (LOOK_KEY, MODUS_KEY).
     (() => {
-      const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+      const read = (key) => { try { return JSON.parse((window.mySpeicher || localStorage).getItem(key)); } catch { return null; } };
       const saved = read('mymemory_look');
       // Ob die Schema-ID noch existiert, prüft die App (SCHEMES) und setzt sonst DEFAULT_LOOK.
       const look = saved && typeof saved.schema === 'string'
@@ -371,14 +374,15 @@
     // ---------- Browser-Speicher ----------
     // Der Browser darf jederzeit nein sagen (privates Fenster, voller Speicher) —
     // dann gilt der Standardwert. Alle Zugriffe laufen über diese zwei Zeilen.
+    // In MyPath eingebettet liegt der Speicher dort (design/js/my-einbettung.js).
     const readLocal = (key, fallback) => {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = (window.mySpeicher || localStorage).getItem(key);
         return raw === null ? fallback : JSON.parse(raw);
       } catch { return fallback; }
     };
     const writeLocal = (key, value) => {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      try { (window.mySpeicher || localStorage).setItem(key, JSON.stringify(value)); } catch {}
     };
 
     // ---------- Farbschema und Hell/Dunkel (My-Designsystem) ----------

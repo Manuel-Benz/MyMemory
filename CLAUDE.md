@@ -4,6 +4,8 @@ Memory-Spiel für 2 Spieler im Unterricht. Komplett clientseitig, live auf
 GitHub Pages (https://manuel-benz.github.io/MyMemory/). Nutzerdoku: `README.md`,
 Stand und Backlog: `PLAN.md`.
 
+**Eingebettet in MyPath** (seit 2026-12-07): MyPath öffnet MyMemory mit QR-Karte in einem Fenster in der Seite. Als fremde Seite hätte MyMemory darin nur einen abgetrennten Browser-Speicher, den Safari beim Neuladen verliert. Deshalb liegt der Speicher dann bei MyPath, pro Karte auf dem Server: `design/js/my-einbettung.js` (Kopie aus `~/MySuite`, `./sync.sh`, Kommentar am Dateianfang) lädt als erstes Skript und stellt in MyPath `window.mySpeicher` bereit (gleiche Aufrufe wie `localStorage`). Jeder Zugriff auf den Speicher läuft über `window.mySpeicher || localStorage` — nie direkt `localStorage`, sonst fehlt der Wert in MyPath. Ohne MyPath ändert sich nichts.
+
 ## Stack
 
 Eine einzige `index.html`: React 18 + Babel standalone, Tailwind per CDN
