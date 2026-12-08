@@ -220,6 +220,10 @@ const T1 = STORE.memories[0];
   await g.tiles.nth(1).click();
   const other = await until(async () => { const r = await stored(); return r && r.memory.id === 'local=t2' && r; });
   check(other.board.length === 4, 'erster Zug dort: das neuere Spiel ersetzt das ältere');
+  // Ein zweiter Tab legt inzwischen sein Spiel ab: «Neues Spiel» hier lässt es stehen
+  await page.evaluate(([key, v]) => localStorage.setItem(key, JSON.stringify(v)), [KEY, kept]);
+  await page.getByRole('button', { name: 'Neues Spiel' }).click();
+  check(JSON.stringify(await stored()) === JSON.stringify(kept), 'zweiter Tab: «Neues Spiel» löscht nicht dessen Spiel');
 
   // ---- Veraltet, fremde Version, geändertes Memory, Englisch ----
   const put = (value) => page.evaluate(([key, v]) => localStorage.setItem(key, JSON.stringify(v)), [KEY, value]);

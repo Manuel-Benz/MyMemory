@@ -137,7 +137,9 @@ Deploy = `git push` auf `main` (GitHub Pages).
   ein Stand zum geöffneten Memory (gleiche Paare und gleiche id oder gleicher Titel, höchstens
   14 Tage alt, Version 1, in sich stimmig), fragt ein Fenster «Spiel fortsetzen» (Hauptknopf) /
   «Neues Spiel»; sonst führt der Weg wie bisher direkt aufs Feld. «Neues Spiel» (im Fenster
-  oder im Spiel) und das Spielende löschen den Stand, «Übersicht» behält ihn. Ändert sich das
+  oder im Spiel) und das Spielende löschen den Stand, «Übersicht» behält ihn. Gelöscht wird nur ein
+  eigener Stand (`sameMemory`, dieselbe Regel wie beim Angebot): ein zweiter Tab kann den Platz belegt haben.
+  Eingebettet (`EMBEDDED`, einmal beim Laden aus `window.mySpeicher`) trägt der Stand keine Namen. Ändert sich das
   Format: `v` erhöhen. Der Schlüssel bleibt (MyPath nimmt nur `mymemory_…`, `[a-z0-9_]`, bis
   40 Zeichen).
 - **Pause aus MyPath**: MyPath behält das Fenster im Hintergrund und meldet
