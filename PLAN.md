@@ -109,7 +109,9 @@ Dazugekommen:
   Standardname, der so auch der Sprache folgt; max. 14 Zeichen wegen der
   Kopfzeile auf dem Handy. Die Namen leben nur in der Spielkomponente: «Nochmal
   spielen» behält sie, der Weg über die Übersicht räumt sie ab. Weder im Memory
-  noch im Link.
+  noch im Link — seit «Spiel fortsetzen» aber im gemerkten Spielstand, solange
+  MyMemory eigenständig läuft (bleibt im Browser). In MyPath wird der Stand ohne
+  Namen gemerkt: sie verlassen das Gerät nie.
 - **Teilen zuerst** (23.11.2026): ein Klick auf ein Memory öffnet QR-Code und
   Link (meist wird geteilt, gespielt wird auf den Geräten der Klasse), dort auch
   «Spielen»; ▶ in der Zeile startet direkt. Der QR-Code wächst mit dem Fenster
@@ -117,6 +119,15 @@ Dazugekommen:
 - **Aufdeckzeit einstellbar** (23.11.2026): − / + rechts in der Anzeigetafel
   (Handy: zweite Zeile), Stufen 1.5–12 s, Standard 2.5 s, pro Gerät gemerkt
   (`mymemory_zeit`). Gilt nur für Karten ohne Paar.
+- **Spiel fortsetzen** (08.12.2026): ein unterbrochenes Spiel (neu geladen, Fenster in
+  MyPath aus Versehen geschlossen) geht weiter, wo es stand — gleiches Feld, gefundene
+  Paare, Punkte, wer am Zug ist, eigenständig auch die Namen (in MyPath nie: dort
+  liegt der Stand auf dem Server). Gemerkt nach jedem fertigen Zug unter
+  `mymemory_runde` (im Browser bzw. in MyPath pro Karte, also auch auf einem anderen
+  Gerät), genau ein Spiel, höchstens 14 Tage. Beim Öffnen fragt ein Fenster «Spiel
+  fortsetzen» / «Neues Spiel»; ohne gemerktes Spiel geht es wie bisher direkt aufs Feld.
+  Dazu hört das Spiel in MyPath auf `pause`/`weiter` (die Aufdeckzeit wartet).
+  Headless-Test `tools/test-runde.js`.
 - **Symbole** als einfache 2D-Strichzeichnungen (SVG) statt Emoji — die kamen je
   nach System als bunte 3D-Bildchen.
 

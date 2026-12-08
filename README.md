@@ -113,7 +113,23 @@ Schlussbildschirm („Lea gewinnt! 🎉").
 Leeres Feld heisst wieder „Spieler 1/2" (und folgt dann der Sprache). Die Namen
 bleiben im Browser dieses einen Spiels: „Nochmal spielen" behält sie, der Weg
 über „Übersicht" setzt sie zurück. Geteilt werden sie nie — sie stecken weder im
-Memory noch im Link.
+Memory noch im Link. Im gemerkten Stand eines angefangenen Spiels (siehe unten)
+stehen sie nur, wenn MyMemory für sich läuft: dann bleiben sie im Browser. In
+MyPath wird der Stand ohne Namen gemerkt, sie verlassen das Gerät nie.
+
+## Spiel fortsetzen
+
+Wird ein Spiel unterbrochen (Seite neu geladen, Fenster geschlossen), merkt sich
+MyMemory den Stand nach jedem fertigen Zug. Beim nächsten Öffnen desselben Memorys
+fragt ein Fenster: **„Spiel fortsetzen"** (mit dem Hinweis, wie viele Paare schon
+gefunden sind) oder **„Neues Spiel"**. Fortgesetzt liegen die Karten am selben
+Platz, gefundene Paare bleiben offen, Punkte und der Spieler am Zug stimmen (ohne
+MyPath auch die Namen).
+Eine einzeln aufgedeckte Karte ist wieder verdeckt.
+
+Gemerkt wird immer nur ein Spiel, höchstens 14 Tage. „Neues Spiel" und das
+Spielende löschen es. In MyPath liegt der Stand bei der QR-Karte und ist damit
+auch auf einem anderen Gerät da.
 
 ## Aufdeckzeit
 

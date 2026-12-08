@@ -373,7 +373,7 @@
 
     // ---------- Browser-Speicher ----------
     // Der Browser darf jederzeit nein sagen (privates Fenster, voller Speicher) —
-    // dann gilt der Standardwert. Alle Zugriffe laufen über diese zwei Zeilen.
+    // dann gilt der Standardwert. Alle Zugriffe laufen über diese drei Helfer.
     // In MyPath eingebettet liegt der Speicher dort (design/js/my-einbettung.js).
     const readLocal = (key, fallback) => {
       try {
@@ -383,6 +383,9 @@
     };
     const writeLocal = (key, value) => {
       try { (window.mySpeicher || localStorage).setItem(key, JSON.stringify(value)); } catch {}
+    };
+    const removeLocal = (key) => {
+      try { (window.mySpeicher || localStorage).removeItem(key); } catch {}
     };
 
     // ---------- Farbschema und Hell/Dunkel (My-Designsystem) ----------
@@ -602,6 +605,9 @@
         wins: (name) => `${name} gewinnt! 🎉`,
         draw: 'Unentschieden! 🤝',
         playAgain: 'Nochmal spielen',
+        roundOpen: 'Ein Spiel läuft noch',
+        roundHint: (found, total) => `${found} von ${total} Paaren gefunden`,
+        resume: 'Spiel fortsetzen',
         loading: 'Lade Memory…',
         errNoSuchMemory: 'Dieses Memory gibt es nicht.',
         errNotStored: 'Dieses Memory ist in diesem Browser nicht gespeichert.',
@@ -758,6 +764,9 @@
         wins: (name) => `${name} wins! 🎉`,
         draw: "It's a draw! 🤝",
         playAgain: 'Play again',
+        roundOpen: 'A game is still in progress',
+        roundHint: (found, total) => `${found} of ${total} pairs found`,
+        resume: 'Continue game',
         loading: 'Loading memory…',
         errNoSuchMemory: 'This memory does not exist.',
         errNotStored: 'This memory is not stored in this browser.',
@@ -2511,17 +2520,72 @@
     const SHOW_DEFAULT = 2.5;
     const loadShow = () => { const s = readLocal(SHOW_KEY); return SHOW_STEPS.includes(s) ? s : SHOW_DEFAULT; };
 
+    // ---------- Spiel fortsetzen ----------
+    // Ein unterbrochenes Spiel (Seite neu geladen, Fenster in MyPath aus Versehen
+    // geschlossen) geht dort weiter, wo es stand. Gemerkt wird genau eines, das
+    // neuere ersetzt das ältere. Der Schlüssel bleibt genau so: MyPath nimmt nur
+    // `mymemory_…` aus Kleinbuchstaben, Ziffern und `_`, höchstens 40 Zeichen.
+    // In MyPath geht jedes Schreiben an den Server: darum nur nach einem fertigen
+    // Zug und so klein wie möglich — Karten als Zahl (2 × Paar, +1 = Antwort)
+    // statt mit ihrem Inhalt, der steht ja im Memory.
+    const ROUND_KEY = 'mymemory_runde';
+    const ROUND_VERSION = 1;
+    const ROUND_DAYS = 14; // älter: niemand weiss mehr, wer da am Zug war
+
+    // Fingerabdruck der Paare (FNV-1a wie im Lader): ein inzwischen bearbeitetes
+    // Memory hat andere Karten, der gemerkte Stand passte nicht mehr dazu.
+    const pairsPrint = (pairs) => {
+      const text = JSON.stringify(pairs.map((p) => [p.question, p.answer]));
+      let h = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+      return `${(h >>> 0).toString(36)}.${text.length}`; // Länge als zweite Sicherung
+    };
+    const cardCode = (card) => card.pairId * 2 + (card.type === 'answer' ? 1 : 0);
+
+    // Spielstand → Wert für den Speicher. `found` pro Paar: 0 = offen, sonst wer
+    // es gefunden hat. Der Punktestand steht ausdrücklich dabei, obwohl er daraus
+    // folgt: so prüft das Lesen, ob der Wert in sich stimmt.
+    const packRound = ({ id, title, pairs, cards, foundBy, turn, names }, now) => {
+      const found = pairs.map((_, i) => foundBy[i] || 0);
+      return {
+        v: ROUND_VERSION, at: now,
+        memory: { id, title, print: pairsPrint(pairs) },
+        players: 2, names: [names[1], names[2]],
+        board: cards.map(cardCode),
+        found, scores: [1, 2].map((n) => found.filter((f) => f === n).length), turn,
+      };
+    };
+
+    // Wert aus dem Speicher → Stand zum Fortsetzen, sonst null: fremde Version,
+    // zu alt, anderes oder geändertes Memory, in sich nicht stimmig, schon fertig.
+    // Dasselbe Memory ist es bei gleichen Paaren und gleicher id oder gleichem
+    // Titel — ein neu geöffneter Link kann eine neue id bekommen haben.
+    const openRound = (raw, { id, title, pairs }, now) => {
+      if (!raw || typeof raw !== 'object' || raw.v !== ROUND_VERSION || raw.players !== 2) return null;
+      if (typeof raw.at !== 'number' || now - raw.at > ROUND_DAYS * 24 * 60 * 60 * 1000) return null;
+      const m = raw.memory;
+      if (!m || m.print !== pairsPrint(pairs) || (m.id !== id && m.title !== title)) return null;
+      const { board, found, scores, turn } = raw;
+      const n = pairs.length;
+      const isCode = (c) => Number.isInteger(c) && c >= 0 && c < 2 * n;
+      if (!Array.isArray(board) || board.length !== 2 * n || !board.every(isCode) || new Set(board).size !== 2 * n) return null;
+      if (!Array.isArray(found) || found.length !== n || !found.every((f) => f === 0 || f === 1 || f === 2)) return null;
+      const count = (who) => found.filter((f) => f === who).length;
+      if (!Array.isArray(scores) || scores[0] !== count(1) || scores[1] !== count(2)) return null;
+      if ((turn !== 1 && turn !== 2) || !count(0)) return null;
+      const name = (i) => (Array.isArray(raw.names) && typeof raw.names[i] === 'string' ? raw.names[i].slice(0, NAME_MAX) : '');
+      return { board, found, scores, turn, names: [name(0), name(1)] };
+    };
+
     // ---------- Das Memory-Spiel ----------
     // Es werden immer ALLE Paare der Datei gespielt: Kachelzahl = 2 × Paare.
-    const MemoryGame = ({ title, allPairs, onBack }) => {
-      const createCards = () => {
-        const cards = [];
-        allPairs.forEach((pair, i) => {
-          cards.push({ id: `q-${i}`, content: pair.question, pairId: i, type: 'question' });
-          cards.push({ id: `a-${i}`, content: pair.answer, pairId: i, type: 'answer' });
-        });
-        return shuffleArray(cards);
-      };
+    const MemoryGame = ({ id, title, allPairs, onBack }) => {
+      // In der Reihenfolge von cardCode: die Karte mit der Zahl c steht an Stelle c
+      const allCards = () => allPairs.flatMap((pair, i) => [
+        { id: `q-${i}`, content: pair.question, pairId: i, type: 'question' },
+        { id: `a-${i}`, content: pair.answer, pairId: i, type: 'answer' },
+      ]);
+      const createCards = () => shuffleArray(allCards());
 
       const [cards, setCards] = useState(createCards);
       const [flippedCards, setFlippedCards] = useState([]);
@@ -2551,6 +2615,67 @@
       );
       const [isChecking, setIsChecking] = useState(false);
       const [showTime, setShowTime] = useState(loadShow);
+
+      // ---- Spiel fortsetzen (s. packRound/openRound) ----
+      // Liegt zu diesem Memory ein angefangenes Spiel, fragt ein Fenster — ohne
+      // Klick geht nichts weiter, sonst sässen zwei andere vor einem fremden Stand.
+      // Ohne gemerktes Spiel bleibt der Weg wie bisher: direkt aufs Feld.
+      const memory = { id, title, pairs: allPairs };
+      const [offer, setOffer] = useState(() => openRound(readLocal(ROUND_KEY), memory, Date.now()));
+      // Gehört das gemerkte Spiel zu diesem hier? Nur dann darf «Neues Spiel» oder
+      // das Spielende es wegräumen — sonst träfe es das Spiel eines anderen Memorys.
+      const saved = useRef(false);
+      // Die Namen fürs Merken: der Timer unten kennt nur die vom Aufdecken.
+      // In MyPath bleiben sie leer: der Stand liegt dort auf dem Server und der
+      // verspricht, keine Namen zu speichern — sie verlassen das Gerät nie.
+      const NO_NAMES = { 1: '', 2: '' };
+      const namesRef = useRef(names);
+      namesRef.current = names;
+      // Gemerkt wird nach jedem fertigen Zug, nicht schon beim Öffnen: ein
+      // unberührtes Feld ist nichts zum Fortsetzen und verdrängte nur das
+      // angefangene Spiel eines anderen Memorys.
+      const keepRound = (found, turn) => {
+        writeLocal(ROUND_KEY, packRound({ ...memory, cards, foundBy: found, turn, names: window.mySpeicher ? NO_NAMES : namesRef.current }, Date.now()));
+        saved.current = true;
+      };
+      const dropRound = () => {
+        if (saved.current) removeLocal(ROUND_KEY);
+        saved.current = false;
+      };
+      // Karten, die offen lagen, ohne Paar zu sein, sind wieder verdeckt: der
+      // halbe Zug beginnt für denselben Spieler neu.
+      const resumeRound = () => {
+        const all = allCards();
+        const by = {};
+        offer.found.forEach((who, i) => { if (who) by[i] = who; });
+        setCards(offer.board.map((code) => all[code]));
+        setFlippedCards([]);
+        setMatchedPairs(Object.keys(by).map(Number));
+        setFoundBy(by);
+        setCurrentPlayer(offer.turn);
+        setScores({ player1: offer.scores[0], player2: offer.scores[1] });
+        // In MyPath trägt der Stand keine Namen: was hier getippt ist, bleibt stehen
+        if (!window.mySpeicher) setNames({ 1: offer.names[0], 2: offer.names[1] });
+        saved.current = true;
+        setOffer(null);
+      };
+      const declineRound = () => { removeLocal(ROUND_KEY); setOffer(null); };
+
+      // MyPath behält das Fenster nach dem Schliessen im Hintergrund und meldet
+      // `pause` bzw. `weiter`. Eine Uhr hat das Spiel nicht, nur die Aufdeckzeit:
+      // sie wartet, sonst drehten sich die zwei Karten ungesehen wieder um. Danach
+      // läuft sie von vorn — wer zurückkommt, muss die Karten erst wieder ansehen.
+      const [paused, setPaused] = useState(false);
+      useEffect(() => {
+        if (!window.mySpeicher) return; // nur eingebettet
+        const onMessage = (e) => {
+          if (e.source !== window.parent || !e.data || e.data.mypath !== 1) return;
+          if (e.data.art === 'pause') setPaused(true);
+          if (e.data.art === 'weiter') setPaused(false);
+        };
+        window.addEventListener('message', onMessage);
+        return () => window.removeEventListener('message', onMessage);
+      }, []);
       const showIndex = SHOW_STEPS.indexOf(showTime);
       const stepShow = (d) => {
         const next = SHOW_STEPS[showIndex + d];
@@ -2585,7 +2710,7 @@
       // ab, damit läuft das Aufräumen und bricht ihn ab — sonst feuerte er ins
       // neue Spiel und verteilte dort Punkte oder den Zug.
       useEffect(() => {
-        if (flippedCards.length !== 2) return;
+        if (flippedCards.length !== 2 || paused) return;
         setIsChecking(true);
         const [first, second] = flippedCards;
         const firstCard = cards.find(c => c.id === first);
@@ -2603,19 +2728,28 @@
             }));
             setFlippedCards([]);
             setIsChecking(false);
+            // Letztes Paar: fertig gespielt, es gibt nichts mehr fortzusetzen
+            const found = { ...foundBy, [firstCard.pairId]: currentPlayer };
+            if (Object.keys(found).length === allPairs.length) dropRound();
+            else keepRound(found, currentPlayer);
           }, 1000);
         } else {
           // Kein Paar - Karten wieder umdrehen und Spieler wechseln
           timer = setTimeout(() => {
+            const next = currentPlayer === 1 ? 2 : 1;
             setFlippedCards([]);
-            setCurrentPlayer(p => (p === 1 ? 2 : 1));
+            setCurrentPlayer(next);
             setIsChecking(false);
+            keepRound(foundBy, next);
           }, showTime * 1000); // gilt ab dem nächsten Zug, ein laufender läuft aus
         }
         return () => clearTimeout(timer);
-      }, [flippedCards]);
+      }, [flippedCards, paused]);
 
       const handleCardClick = (card) => {
+        // Ein Klick beweist, dass das Fenster zu sehen ist: bliebe `weiter` einmal
+        // aus, stünde das Spiel sonst mit zwei offenen Karten still.
+        if (paused) setPaused(false);
         if (isChecking || flippedCards.includes(card.id) || matchedPairs.includes(card.pairId)) {
           return;
         }
@@ -2626,6 +2760,7 @@
       };
 
       const resetGame = () => {
+        dropRound(); // ein neues Spiel verwirft das gemerkte
         setCards(createCards());
         setFlippedCards([]);
         setMatchedPairs([]);
@@ -2723,6 +2858,24 @@
               </button>
             </div>
 
+            {/* Angefangenes Spiel: fortsetzen oder neu beginnen */}
+            {offer && (
+              <Modal>
+                  <h2 className="text-2xl font-bold text-center mb-2">{t('roundOpen')}</h2>
+                  <p className="text-center text-text-2 mb-6">
+                    {t('roundHint', offer.scores[0] + offer.scores[1], allPairs.length)}
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    <button onClick={resumeRound} className={`w-full ${BTN_PRIMARY}`}>
+                      {t('resume')}
+                    </button>
+                    <button onClick={declineRound} className={`w-full ${BTN_NEUTRAL}`}>
+                      {t('newGame')}
+                    </button>
+                  </div>
+              </Modal>
+            )}
+
             {/* Gewinner-Anzeige */}
             {isGameComplete && (
               <Modal>
@@ -2794,7 +2947,8 @@
       if (!memory) {
         return <div className={`${SCREEN} p-8 text-center text-text-2 frei`}>{t('loading')}</div>;
       }
-      return <MemoryGame title={memory.title} allPairs={memory.pairs} onBack={onBack} />;
+      // Kennung fürs Fortsetzen: wie in der Route, Beispiel und eigenes Memory unterscheidbar
+      return <MemoryGame id={`${route.type}=${route.id}`} title={memory.title} allPairs={memory.pairs} onBack={onBack} />;
     };
 
     // ---------- App ----------

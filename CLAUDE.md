@@ -53,6 +53,7 @@ Einstellungen (`ablage.backupFile`/`restoreBackup`, `.json` auch aufs Fenster zi
 ```bash
 python3 -m http.server 8765        # lokal ansehen: http://127.0.0.1:8765/
 node tools/test-ordner.js          # Ordner-Weg headless (nach jedem sync.sh memory; braucht Playwright, PLAYWRIGHT=<Pfad>)
+node tools/test-runde.js           # «Spiel fortsetzen» headless (nach Änderungen am Spiel; gleiche Voraussetzungen)
 ~/MySuite/sync.sh memory            # Design-Dateien neu nach design/ kopieren
 ```
 
@@ -124,6 +125,25 @@ Deploy = `git push` auf `main` (GitHub Pages).
   `.qr-breite` so gross, wie Fensterbreite und -höhe erlauben; Knöpfe Link kopieren /
   Spielen / Schliessen; jedes `Modal` mit `onClose` schliesst auch per Esc), ▶ (`PlayIcon`) in der Zeile startet direkt. Ein Link `#m=`
   führt weiterhin direkt ins Spiel.
+- **Spiel fortsetzen** (seit 2026-12-08, `mymemory_runde`, `packRound`/`openRound`): Nach jedem
+  fertigen Zug (Paar gefunden oder zwei Karten wieder verdeckt) merkt sich das Spiel seinen
+  Stand, nie beim Öffnen, bei einer einzelnen Karte oder beim Fortsetzen: in MyPath geht jedes
+  Schreiben an den Server. Genau ein Spiel, das neuere ersetzt das ältere. Wert:
+  `{ v: 1, at, memory: { id, title, print }, players: 2, names, board, found, scores, turn }` —
+  `id` wie die Route (`local=<id>`, `demo=<id>`), `print` = Fingerabdruck der Paare, `board` =
+  Karten in Feldreihenfolge als Zahl (2 × Paar, +1 = Antwort), `found` pro Paar 0/1/2. `names`
+  nur eigenständig (bleiben im Browser); in MyPath immer leer und beim Fortsetzen nie aus dem
+  Stand gelesen: MyPath speichert keine Namen, sie verlassen das Gerät nie. Passt
+  ein Stand zum geöffneten Memory (gleiche Paare und gleiche id oder gleicher Titel, höchstens
+  14 Tage alt, Version 1, in sich stimmig), fragt ein Fenster «Spiel fortsetzen» (Hauptknopf) /
+  «Neues Spiel»; sonst führt der Weg wie bisher direkt aufs Feld. «Neues Spiel» (im Fenster
+  oder im Spiel) und das Spielende löschen den Stand, «Übersicht» behält ihn. Ändert sich das
+  Format: `v` erhöhen. Der Schlüssel bleibt (MyPath nimmt nur `mymemory_…`, `[a-z0-9_]`, bis
+  40 Zeichen).
+- **Pause aus MyPath**: MyPath behält das Fenster im Hintergrund und meldet
+  `{ mypath: 1, art: 'pause' | 'weiter' }`. Das Spiel hat keine Uhr und keinen Ton, nur die
+  Aufdeckzeit: sie wartet während der Pause und läuft danach neu (nur eingebettet, nur
+  Nachrichten von `window.parent`; ein Klick auf eine Karte hebt die Pause ebenfalls auf).
 - **Aufdeckzeit** (`SHOW_STEPS`, `mymemory_zeit`): − / + in der Anzeigetafel, ab
   768 px rechts in der Spalte von Spieler 2, darunter zweite Zeile (`contents`).
 - **Beispiele ausblendbar** (`mymemory_beispiele`, `useExamplesShown`): Auge-Knopf an der
