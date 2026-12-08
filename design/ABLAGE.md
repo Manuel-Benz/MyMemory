@@ -121,8 +121,8 @@ Der Prompt kennt die Ablage: Ändert sich Format, Titel- oder Namensregel, wird 
 ## Weitergeben
 - **Datei:** ⤓ an jeder Set-Zeile lädt genau die Datei herunter, die der Import liest.
 - **ZIP:** alle Sets samt Ordnern (auch leeren), gleiche Dateinamen im selben Ordner nummeriert. JSZip wird erst beim Export geladen.
-- **Link/QR** (MyVoci, MyMemory, MyTafelfussball): `#<kürzel>=` + Daten, Kürzel `v` (MyVoci), `m` (MyMemory), `t` (MyTafelfussball). Daten = JSON-Array (Titel, Kopf, Inhalt), `deflate-raw`, base64url, Präfix `1.`. Ohne `CompressionStream` unkomprimiert mit `0.`. Neue Felder nur hinten, leere Enden fallen weg: Alte Links bleiben gültig. Beim Empfänger wird der Link ein eigenes Set (gleicher Ort ersetzt, ein unverändert vorhandenes Set wird nur geöffnet).
-- **MyKahoot** hat keinen Link (Medien, der Empfänger braucht ohnehin den Server). Dafür bleiben Vorschau und **Arbeitsblatt als PDF**.
+- **Link/QR** (MyVoci, MyMemory, MyTafelfussball, MyKahoot): `#<kürzel>=` + Daten, Kürzel `v` (MyVoci), `m` (MyMemory), `t` (MyTafelfussball), `k` (MyKahoot). Daten = JSON-Array (Titel, Kopf, Inhalt), `deflate-raw`, base64url, Präfix `1.`. Ohne `CompressionStream` unkomprimiert mit `0.`. Neue Felder nur hinten, leere Enden fallen weg: Alte Links bleiben gültig. Beim Empfänger wird der Link ein eigenes Set (gleicher Ort ersetzt, ein unverändert vorhandenes Set wird nur geöffnet).
+- **MyKahoot** (seit 2026-12-01, «Mitgeben»): Der Link führt auf die Solo-Seite, die fest im Netz liegt (`https://mykahoot.mysuite.workers.dev/`), und legt das Kahoot dort in die Sammlung auf dem Gerät. Daten `[Titel, Sprache, Fragen]`, jede Frage `[Text, Antworten, richtige Indizes, Zeit, YouTube-ID]` (Zeit nur, wenn nicht 30 s). Eigene Bilder und Videos gehen noch nicht mit (sie liegen auf dem Mac der Lehrperson), die Frage bleibt. Daneben weiter Vorschau und **Arbeitsblatt als PDF**.
 - **Sicherung** (Browser-Apps, v. a. für Safari/iPad): eine JSON-Datei `{ app, version, sets, folders, … }` ohne Ordner-Buchführung (`disk`, `file`). Einlesen ergänzt, was fehlt, und ersetzt nichts.
 
 ## Umgesetzt (2026-10-21, Kasten angeglichen 2026-10-22)

@@ -1,11 +1,19 @@
 /* my-tokens.css – gemeinsam für alle My-Apps. Quelle: My Designsystem */
+/* Schrift der Web-Apps: CMU Bright, lokal aus fonts/ (SIL OFL 1.1, fonts/OFL.txt). Es gibt nur
+   Roman und SemiBold, kein Bold. Die Bereiche legen fest, was CSS-Gewichte zeigen: bis 650
+   Roman, ab 651 SemiBold. So bleibt SemiBold den Titeln und Kennzahlen (700 und mehr)
+   vorbehalten und kein Browser fettet von sich aus nach (DESIGN.md, Schrift). */
+@font-face { font-family:'CMU Bright'; src:url('../fonts/cmunbmr.woff2') format('woff2'); font-weight:1 650; font-style:normal; font-display:swap; }
+@font-face { font-family:'CMU Bright'; src:url('../fonts/cmunbmo.woff2') format('woff2'); font-weight:1 650; font-style:italic; font-display:swap; }
+@font-face { font-family:'CMU Bright'; src:url('../fonts/cmunbsr.woff2') format('woff2'); font-weight:651 1000; font-style:normal; font-display:swap; }
+@font-face { font-family:'CMU Bright'; src:url('../fonts/cmunbso.woff2') format('woff2'); font-weight:651 1000; font-style:italic; font-display:swap; }
 :root {
   --grund:#F6F4F1; --flaeche:#FFFFFF; --karte:#FFFFFF; --linie:#E6E2DC;
   --text:#1D1D1F; --text-2:#5A5A60; --text-3:#8A8A90; --leiste:#202022;
   --zeile:rgba(29,29,31,.035); --zeile-linie:rgba(29,29,31,.07); --hover:rgba(29,29,31,.06);
   --schatten:0 1px 2px rgba(0,0,0,.06), 0 12px 40px rgba(60,40,20,.14);
   --radius-s:6px; --radius:10px; --radius-l:14px; --radius-pille:999px;
-  --schrift:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --schrift:'CMU Bright',-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -67,3 +75,17 @@
 @supports (color: oklch(from red l c h)) {
   [data-modus="hell"] { --akzent-text: oklch(from var(--akzent) min(l, 0.5) c h); }
 }
+/* Formularfelder erben die Schrift nicht von selbst (sonst stünden Knöpfe in der Systemschrift). */
+button, input, select, textarea { font-family:inherit; }
+/* Formeln (KaTeX) in derselben Schrift wie der Text. Was CMU Bright nicht hat (≤, ∑, grosse
+   Klammern …), holt KaTeX weiter aus den eigenen Schriften. Wirkt nur, wo KaTeX geladen ist.
+   `:root` davor, damit die Regeln auch gelten, wenn katex.min.css nach dieser Datei lädt.
+   Grösse 1.08em statt KaTeX' 1.21em (das gleicht die kleine Computer Modern Serif aus, CMU
+   Bright braucht es nicht); eine App ändert sie mit `:root .katex { font-size:… }`. */
+:root .katex { font-size:1.08em; }
+/* Fette und Neigung setzt katex.min.css selbst (Bold = 700, also SemiBold); dahinter je die
+   Ersatzschrift, die KaTeX für die Klasse selbst nimmt. */
+:root .katex { font-family:'CMU Bright',KaTeX_Main,'Times New Roman',serif; }
+:root .katex :is(.mainrm,.textrm,.mathbf,.mathit) { font-family:'CMU Bright',KaTeX_Main,serif; }
+:root .katex :is(.mathnormal,.boldsymbol) { font-family:'CMU Bright',KaTeX_Math,serif; }
+:root .katex :is(.mathsf,.textsf,.mathboldsf,.textboldsf,.mathitsf,.mathsfit,.textitsf) { font-family:'CMU Bright',KaTeX_SansSerif,sans-serif; }

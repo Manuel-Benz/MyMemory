@@ -6,6 +6,8 @@ Stand und Backlog: `PLAN.md`.
 
 **Eingebettet in MyPath** (seit 2026-12-07): MyPath öffnet MyMemory mit QR-Karte in einem Fenster in der Seite. Als fremde Seite hätte MyMemory darin nur einen abgetrennten Browser-Speicher, den Safari beim Neuladen verliert. Deshalb liegt der Speicher dann bei MyPath, pro Karte auf dem Server: `design/js/my-einbettung.js` (Kopie aus `~/MySuite`, `./sync.sh`, Kommentar am Dateianfang) lädt als erstes Skript und stellt in MyPath `window.mySpeicher` bereit (gleiche Aufrufe wie `localStorage`). Jeder Zugriff auf den Speicher läuft über `window.mySpeicher || localStorage` — nie direkt `localStorage`, sonst fehlt der Wert in MyPath. Ohne MyPath ändert sich nichts.
 
+**Schrift** (seit 2026-12-08): CMU Bright aus `design/fonts/` über `--schrift`, auch in KaTeX-Formeln (Regeln in `design/css/my-tokens.css`, Kopie aus MySuite). Es gibt nur Roman und SemiBold: Gewichte bis 650 zeigen Roman, erst ab 651 SemiBold.
+
 ## Stack
 
 Eine einzige `index.html`: React 18 + Babel standalone, Tailwind per CDN

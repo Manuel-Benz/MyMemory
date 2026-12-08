@@ -1,5 +1,6 @@
-/* my-schemen.css – fünf Farbschemen. <html data-schema="fox" data-ton="5"> */
+/* my-schemen.css – sieben Farbschemen. <html data-schema="fox" data-ton="5"> */
 /* data-ton fehlt = Akzent des Schemas. Spiel-/Rad-/Bühnenfarben sind in Hell und Dunkel gleich. */
+/* --flaeche-N: kräftiger Ton N als Fläche (Punkte, Pillen-, Kachelgründe), Hell = Dunkel. --ton-N: derselbe Ton als Schrift. */
 /* --spiel-N-ink: Schrift auf der Spielfarbe (weiss ab 3:1, sonst dunkel). --akzent-buehne: Akzent auf
    dunkler Bühne, unabhängig vom OS-Modus (= Dunkel-Akzent), mit --akzent-buehne-ink als Schrift. */
 
@@ -7,6 +8,7 @@
   --akzent:#D95B0F; --akzent-ink:#FFFFFF;
   --rot:#B0261F; --gruen:#556E1E; --orange:#D95B0F; --blau:#1B93BE;
   --ton-1:#1B93BE; --ton-2:#0F5C6B; --ton-3:#556E1E; --ton-4:#D95B0F; --ton-5:#900B2E; --ton-6:#522A12; --ton-7:#5E3550; --ton-8:#8F4E52; --ton-9:#7E5E00; /* Azid-Himmelblau, Dunkles Petrol, Moos-Oliv, Kürbis, Rost-Karmin, Schokolade, Pflaume, Altrosa, Bronze-Senf */
+  --flaeche-1:#A99A4D; --flaeche-2:#6E861C; --flaeche-3:#AA463E; --flaeche-4:#E87958; --flaeche-5:#656A2E; --flaeche-6:#9F5114; --flaeche-7:#8B5B3B; --flaeche-8:#826400; --flaeche-9:#CC8B3A; /* Cord, Moos, Rostrot, Kürbis, Oliv, Zimt, Haselnuss, Bronze-Senf, Honig */
   --spiel-1:#B40F20; --spiel-2:#46ACC8; --spiel-3:#E2D200; --spiel-4:#DD8D29; --buehne-1:#3F0A10; --buehne-2:#935A12;
   --spiel-1-ink:#FFFFFF; --spiel-2-ink:#1D1D1F; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#1D1D1F; --akzent-buehne:#EC7024; --akzent-buehne-ink:#1D1D1F;
   --rad-1:#D95B0F; --rad-2:#E8B307; --rad-3:#900B2E; --rad-4:#DCC08A; --rad-5:#556E1E; --rad-6:#0F5C6B; --rad-7:#522A12; --rad-8:#1B93BE;
@@ -15,6 +17,7 @@
   --akzent:#8A34C4; --akzent-ink:#FFFFFF;
   --rot:#C0392B; --gruen:#6E9B75; --orange:#C08A2A; --blau:#5B62D6;
   --ton-1:#5B62D6; --ton-2:#7A3FC0; --ton-3:#4A2569; --ton-4:#C169D6; --ton-5:#B02F8C; --ton-6:#8A6478; --ton-7:#E05C93; --ton-8:#A81B47; --ton-9:#A8851C; /* Indigoblau, Lobby-Violett, Aubergine, Orchidee, Magenta, Mauve-Taupe, Mendl's Zuckerrosa, Himbeere, Messing-Gold */
+  --flaeche-1:#D800B1; --flaeche-2:#8445E0; --flaeche-3:#CC004D; --flaeche-4:#FB009C; --flaeche-5:#A332B5; --flaeche-6:#0552FF; --flaeche-7:#BB2283; --flaeche-8:#A200FB; --flaeche-9:#CE00E2; /* Magenta, Lobby-Violett, Himbeere, Mendl's Pink, Purpur, Indigoblau, Brombeere, Violett, Orchidee */
   --spiel-1:#F49BC4; --spiel-2:#4A2569; --spiel-3:#C79E24; --spiel-4:#5B62D6; --buehne-1:#2A1238; --buehne-2:#6A2F6E;
   --spiel-1-ink:#1D1D1F; --spiel-2-ink:#FFFFFF; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#FFFFFF; --akzent-buehne:#AC70D5; --akzent-buehne-ink:#1D1D1F;
   --rad-1:#F49BC4; --rad-2:#C169D6; --rad-3:#A81B47; --rad-4:#4A2569; --rad-5:#D9C4EC; --rad-6:#5B62D6; --rad-7:#B02F8C; --rad-8:#7A3FC0;
@@ -23,25 +26,47 @@
   --akzent:#1E7A9E; --akzent-ink:#FFFFFF;
   --rot:#CB3F28; --gruen:#3E8F2E; --orange:#C08A24; --blau:#1E7A9E;
   --ton-1:#8B8A2E; --ton-2:#799F23; --ton-3:#2F7523; --ton-4:#17603F; --ton-5:#33A08E; --ton-6:#2E86B5; --ton-7:#1E4F7A; --ton-8:#5B5FA8; --ton-9:#CB3F28; /* Oliv-Khaki, Limette, Gras, Tanne, Seegrün, Petrol, Navy, Schieferblau, Suzy-Rot */
+  --flaeche-1:#A9A329; --flaeche-2:#93C330; --flaeche-3:#389C2C; --flaeche-4:#149D62; --flaeche-5:#04C9B0; --flaeche-6:#429DC5; --flaeche-7:#2792EC; --flaeche-8:#6068A5; --flaeche-9:#D2452C; /* Flächen (Hell = Dunkel); Schrift daraus abgeleitet oder --ton-N */
   --spiel-1:#CB3F28; --spiel-2:#33A08E; --spiel-3:#E4D6B4; --spiel-4:#1E4F7A; --buehne-1:#0F2A33; --buehne-2:#2D6B5A;
   --spiel-1-ink:#FFFFFF; --spiel-2-ink:#FFFFFF; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#FFFFFF; --akzent-buehne:#2793BE; --akzent-buehne-ink:#1D1D1F;
   --rad-1:#7CA226; --rad-2:#17603F; --rad-3:#33A08E; --rad-4:#1E4F7A; --rad-5:#6FA8CE; --rad-6:#E4D6B4; --rad-7:#5B5FA8; --rad-8:#257F96;
 }
 [data-schema="zissou"] { /* The Life Aquatic – Gelb & Rot · Gegenpol Meerblau */
-  --akzent:#E1AF00; --akzent-ink:#2B2400;
+  --akzent:#EEB400; --akzent-ink:#2B2400;
   --rot:#960C09; --gruen:#3E7A2A; --orange:#C3693C; --blau:#23768C;
-  --ton-1:#C21500; --ton-2:#C25E00; --ton-3:#8C6E00; --ton-4:#4A4A10; --ton-5:#23768C; --ton-6:#1B3F5C; --ton-7:#7A2E14; --ton-8:#B24A6A; --ton-9:#1F6E5E; /* Zissou-Rot, Orange, Gold, Oliv, Meerblau, Tiefsee, Rost, Mützenrosa, Petrol */
-  --spiel-1:#F21A00; --spiel-2:#3B9AB2; --spiel-3:#E1AF00; --spiel-4:#78B7C5; --buehne-1:#0D3542; --buehne-2:#2E7D94;
-  --spiel-1-ink:#FFFFFF; --spiel-2-ink:#FFFFFF; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#1D1D1F; --akzent-buehne:#EBCC2A; --akzent-buehne-ink:#1D1D1F;
-  --rad-1:#F21A00; --rad-2:#3B9AB2; --rad-3:#E1AF00; --rad-4:#1F6E5E; --rad-5:#E58AA6; --rad-6:#1B3F5C; --rad-7:#C27A55; --rad-8:#7A2E14;
+  --ton-1:#C21500; --ton-2:#C25E00; --ton-3:#956901; --ton-4:#4A4A10; --ton-5:#23768C; --ton-6:#1B3F5C; --ton-7:#7A2E14; --ton-8:#B24A6A; --ton-9:#1F6E5E; /* Zissou-Rot, Orange, Gold, Oliv, Meerblau, Tiefsee, Rost, Mützenrosa, Petrol */
+  --flaeche-1:#FF032D; --flaeche-2:#FF8A00; --flaeche-3:#FEB700; --flaeche-4:#C2BE00; --flaeche-5:#4DA0BD; --flaeche-6:#4479FF; --flaeche-7:#C07B55; --flaeche-8:#FF8ABC; --flaeche-9:#01C495; /* Flächen (Hell = Dunkel); Schrift daraus abgeleitet oder --ton-N */
+  --spiel-1:#F21A00; --spiel-2:#3B9AB2; --spiel-3:#EEB400; --spiel-4:#78B7C5; --buehne-1:#0D3542; --buehne-2:#2E7D94;
+  --spiel-1-ink:#FFFFFF; --spiel-2-ink:#FFFFFF; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#1D1D1F; --akzent-buehne:#F8C80E; --akzent-buehne-ink:#1D1D1F;
+  --rad-1:#F21A00; --rad-2:#3B9AB2; --rad-3:#EEB400; --rad-4:#1F6E5E; --rad-5:#E58AA6; --rad-6:#1B3F5C; --rad-7:#C27A55; --rad-8:#7A2E14;
 }
 [data-schema="isle"] { /* Isle of Dogs – Erdtöne, entsättigt · Gegenpol Lavendel */
   --akzent:#8A6232; --akzent-ink:#FFFFFF;
   --rot:#A0412D; --gruen:#5E6B3A; --orange:#B06A2A; --blau:#4A6A8E;
   --ton-1:#8A6232; --ton-2:#39312F; --ton-3:#9A3E26; --ton-4:#7A6A60; --ton-5:#7E5C94; --ton-6:#6E6A1A; --ton-7:#3F6A4A; --ton-8:#3E5A80; --ton-9:#A0566A; /* Sand, Kaffee, Rost, Taupe, Lavendel, Stroh, Moos, Schiefer, Altrosa */
+  --flaeche-1:#965D6B; --flaeche-2:#166FB6; --flaeche-3:#227A43; --flaeche-4:#756A67; --flaeche-5:#A05743; --flaeche-6:#A07D5F; --flaeche-7:#906125; --flaeche-8:#8359A0; --flaeche-9:#736E1C; /* Altrosa, Schiefer, Moos, Kaffee, Rost, Taupe, Sand, Lavendel, Stroh */
   --spiel-1:#B6854D; --spiel-2:#39312F; --spiel-3:#EAD3BF; --spiel-4:#AA9486; --buehne-1:#1C1718; --buehne-2:#4A403C;
   --spiel-1-ink:#FFFFFF; --spiel-2-ink:#FFFFFF; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#1D1D1F; --akzent-buehne:#B6854D; --akzent-buehne-ink:#1D1D1F;
   --rad-1:#B6854D; --rad-2:#39312F; --rad-3:#EAD3BF; --rad-4:#AA9486; --rad-5:#79402E; --rad-6:#CCBA72; --rad-7:#9986A5; --rad-8:#3E5A80;
+}
+
+[data-schema="glut"] { /* Glut – Feuer, Karmin bis Schwefelgelb · ohne Gegenpol */
+  --akzent:#C2410C; --akzent-ink:#FFFFFF;
+  --rot:#D41C1C; --gruen:#2E8B2E; --orange:#E06C00; --blau:#175FD9;
+  --ton-1:#AF4502; --ton-2:#EB5603; --ton-3:#948902; --ton-4:#9B7600; --ton-5:#D10000; --ton-6:#E20050; --ton-7:#CE6E08; --ton-8:#C22D2C; --ton-9:#B97B04; /* Rost, Flamme, Schwefel, Ocker, Feuerrot, Karmin, Orange, Ziegel, Bernstein */
+  --flaeche-1:#AF4502; --flaeche-2:#FD5C01; --flaeche-3:#BCAE00; --flaeche-4:#9B7600; --flaeche-5:#D10000; --flaeche-6:#E20050; --flaeche-7:#E27800; --flaeche-8:#C22D2C; --flaeche-9:#FCA901; /* Rost, Flamme, Schwefel, Ocker, Feuerrot, Karmin, Orange, Ziegel, Bernstein */
+  --spiel-1:#F02A0A; --spiel-2:#175FD9; --spiel-3:#FFB000; --spiel-4:#5C1E86; --buehne-1:#2A0A06; --buehne-2:#7A2410;
+  --spiel-1-ink:#FFFFFF; --spiel-2-ink:#FFFFFF; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#FFFFFF; --akzent-buehne:#EA6A1F; --akzent-buehne-ink:#1D1D1F;
+  --rad-1:#F02A0A; --rad-2:#FFB000; --rad-3:#8E0925; --rad-4:#175FD9; --rad-5:#F2589E; --rad-6:#5C1E86; --rad-7:#FF7A1A; --rad-8:#492217;
+}
+[data-schema="lagune"] { /* Lagune – Wasser & Pflanzen, Limette bis Kobalt · ohne Gegenpol */
+  --akzent:#00708A; --akzent-ink:#FFFFFF;
+  --rot:#C8283C; --gruen:#2E8A1E; --orange:#C86A00; --blau:#1C4FCF;
+  --ton-1:#017991; --ton-2:#00958B; --ton-3:#415AFF; --ton-4:#006CDF; --ton-5:#099D5E; --ton-6:#008F00; --ton-7:#007DBA; --ton-8:#297E2D; --ton-9:#618D01; /* Lagunenblau, Türkis, Tiefsee, Kobalt, Smaragd, Gras, Azur, Tanne, Limette */
+  --flaeche-1:#017991; --flaeche-2:#00958B; --flaeche-3:#415AFF; --flaeche-4:#006CDF; --flaeche-5:#00AF69; --flaeche-6:#008F00; --flaeche-7:#007DBA; --flaeche-8:#297E2D; --flaeche-9:#618D01; /* Lagunenblau, Türkis, Tiefsee, Kobalt, Smaragd, Gras, Azur, Tanne, Limette */
+  --spiel-1:#E8338A; --spiel-2:#00A6D6; --spiel-3:#F2D500; --spiel-4:#0D8D5F; --buehne-1:#06263A; --buehne-2:#0F5E5A;
+  --spiel-1-ink:#FFFFFF; --spiel-2-ink:#1D1D1F; --spiel-3-ink:#1D1D1F; --spiel-4-ink:#FFFFFF; --akzent-buehne:#1A8FB0; --akzent-buehne-ink:#1D1D1F;
+  --rad-1:#00A6D6; --rad-2:#6CC000; --rad-3:#1C4FCF; --rad-4:#E8338A; --rad-5:#0D8D5F; --rad-6:#102F6E; --rad-7:#2CC8C8; --rad-8:#F2D500;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -61,14 +86,24 @@
     --ton-1:#A8A73A; --ton-2:#94C231; --ton-3:#439C33; --ton-4:#2D9C69; --ton-5:#40BEA9; --ton-6:#3E9EC7; --ton-7:#418ED7; --ton-8:#8885B9; --ton-9:#DA6753; /* Oliv-Khaki, Limette, Gras, Tanne, Seegrün, Petrol, Navy, Schieferblau, Suzy-Rot */
   }
   [data-schema="zissou"] {
-    --akzent:#EBCC2A; --akzent-ink:#2B2400;
+    --akzent:#F8C80E; --akzent-ink:#2B2400;
     --rot:#F9786C; --gruen:#6FAE4A; --orange:#E76006; --blau:#3B9AB2;
-    --ton-1:#F2553F; --ton-2:#EE8A2A; --ton-3:#E1AF00; --ton-4:#B5B033; --ton-5:#3B9AB2; --ton-6:#6A8FE8; --ton-7:#C27A55; --ton-8:#E58AA6; --ton-9:#4DB39A; /* Zissou-Rot, Orange, Gold, Oliv, Meerblau, Tiefsee, Rost, Mützenrosa, Petrol */
+    --ton-1:#F2553F; --ton-2:#EE8A2A; --ton-3:#EEB400; --ton-4:#B5B033; --ton-5:#3B9AB2; --ton-6:#6A8FE8; --ton-7:#C27A55; --ton-8:#E58AA6; --ton-9:#4DB39A; /* Zissou-Rot, Orange, Gold, Oliv, Meerblau, Tiefsee, Rost, Mützenrosa, Petrol */
   }
   [data-schema="isle"] {
     --akzent:#B6854D; --akzent-ink:#1D1D1F;
     --rot:#D9725A; --gruen:#97A56A; --orange:#D9954E; --blau:#8AA6C6;
     --ton-1:#B6854D; --ton-2:#EAD3BF; --ton-3:#D0765C; --ton-4:#AA9486; --ton-5:#AC8AC4; --ton-6:#D4C060; --ton-7:#8FA36A; --ton-8:#7FA0C8; --ton-9:#D59AA8; /* Sand, Kaffee, Rost, Taupe, Lavendel, Stroh, Moos, Schiefer, Altrosa */
+  }
+  [data-schema="glut"] {
+    --akzent:#EA6A1F; --akzent-ink:#FFFFFF;
+    --rot:#FF5C4D; --gruen:#5CC24A; --orange:#FF8F2F; --blau:#5B9BFF;
+    --ton-1:#D76628; --ton-2:#FD5C01; --ton-3:#BCAE00; --ton-4:#A98316; --ton-5:#FC4024; --ton-6:#FF3665; --ton-7:#E27800; --ton-8:#EB544A; --ton-9:#FCA901; /* Rost, Flamme, Schwefel, Ocker, Feuerrot, Karmin, Orange, Ziegel, Bernstein */
+  }
+  [data-schema="lagune"] {
+    --akzent:#1A8FB0; --akzent-ink:#FFFFFF;
+    --rot:#F2606E; --gruen:#5CC23A; --orange:#F09A2A; --blau:#5E8BFF;
+    --ton-1:#3493AC; --ton-2:#0A988E; --ton-3:#7A77FC; --ton-4:#4385FC; --ton-5:#00AF69; --ton-6:#229D17; --ton-7:#2F8FCD; --ton-8:#469845; --ton-9:#699510; /* Lagunenblau, Türkis, Tiefsee, Kobalt, Smaragd, Gras, Azur, Tanne, Limette */
   }
 }
 
