@@ -277,6 +277,8 @@ const T1 = STORE.memories[0];
   await e.frame.getByRole('button', { name: 'Spieler 1' }).click();
   await e.frame.locator('input[maxlength="14"]').fill('Zoe');
   await e.frame.locator('input[maxlength="14"]').press('Enter');
+  const versuche = () => page.evaluate(() => window.nachrichten.filter(n => n.art === 'versuch').map(n => n.richtig));
+  check((await versuche()).length === 0, 'Öffnen und Namen setzen zählen im Fokus nicht');
   const nameless = (await e.eg.first()).r;
   const noName = async () => !(await page.evaluate(() => JSON.stringify(window.nachrichten))).includes('Zoe');
   check(nameless.names.join('|') === '|' && (await e.frame.getByRole('button', { name: 'Zoe' }).count()) === 1 && await noName(),
@@ -297,6 +299,8 @@ const T1 = STORE.memories[0];
   check((await e.eg.open()).filter(Boolean).length === openBefore && (await e.sent()).length === n + 1, '`weiter`: die Aufdeckzeit läuft neu, dann ist der andere dran');
   check((await e.frame.evaluate((key) => localStorage.getItem(key), KEY)) === null, 'eingebettet steht nichts im Browser-Speicher');
   check(await noName(), 'auch nach weiteren Zügen kein Name in den Nachrichten');
+  const zuege = await versuche();
+  check(zuege.length === 2 && zuege[1] === false, 'Fokus zählt den Fehlversuch nach der Pause genau einmal');
   const wert = (await e.sent()).at(-1).wert;
   // Fenster zu und wieder auf (auch auf einem anderen Gerät): MyPath reicht den Stand herein
   // Trüge der Wert doch einen Namen (hier von Hand eingesetzt), übernimmt ihn das Spiel eingebettet nicht
@@ -320,6 +324,8 @@ const T1 = STORE.memories[0];
     cur = left === 1 ? null : JSON.parse(msg.wert);
     if (left === 1) check(msg.wert === null, 'eingebettet fertig gespielt: MyPath bekommt das Löschen (wert null)');
   }
+  const paare = await versuche();
+  check(paare.length === after.found.filter(f => !f).length && paare.every(v => v === true), 'Fokus zählt auch das letzte Paar und keine alten Züge');
   check(!(await page.evaluate(() => JSON.stringify(window.nachrichten))).includes('Fremd'), 'ein hereingereichter Name geht auch nicht zurück an MyPath');
 
   check(errors.length === 0, `keine Fehler in der Konsole${errors.length ? ': ' + errors.join(' | ') : ''}`);

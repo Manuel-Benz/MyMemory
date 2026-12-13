@@ -57,6 +57,10 @@
 
   var hat = function (k) { return Object.prototype.hasOwnProperty.call(stand, k); };
   window.mySpeicher = {
+    // Ein abgeschlossener Versuch für den Kursfokus. Keine Wörter, Antworten oder Namen.
+    versuch: function (richtig) {
+      if (bereit && typeof richtig === 'boolean') sende({ art: 'versuch', richtig: richtig });
+    },
     getItem: function (k) {
       if (istLokal(k)) return echt ? echt.getItem(k) : null;
       return hat(k) ? stand[k] : null;
@@ -75,5 +79,5 @@
       sende({ art: 'schreibe', schluessel: k, wert: null });
     },
   };
-  if (!bereit) sende({ art: 'neu' });
+  sende({ art: bereit ? 'spielbereit' : 'neu' });
 })();

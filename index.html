@@ -2734,6 +2734,7 @@
             }));
             setFlippedCards([]);
             setIsChecking(false);
+            window.mySpeicher?.versuch?.(true);
             // Letztes Paar: fertig gespielt, es gibt nichts mehr fortzusetzen
             if (Object.keys(found).length === allPairs.length) dropRound();
             else keepRound(found, currentPlayer);
@@ -2745,6 +2746,7 @@
             setFlippedCards([]);
             setCurrentPlayer(next);
             setIsChecking(false);
+            window.mySpeicher?.versuch?.(false);
             keepRound(foundBy, next);
           }, showTime * 1000); // gilt ab dem nächsten Zug, ein laufender läuft aus
         }
