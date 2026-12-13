@@ -7,6 +7,10 @@ Fertig und live: clientseitige App (wie MyTafelfussball) mit Demos, Datei-Import
 
 Dazugekommen:
 
+- **Gespielte Runden & Bestwert** (13.12.2026): Züge pro Runde mitgezählt (überleben
+  auch «Spiel fortsetzen» in `mymemory_runde`), bei Spielende in `mymemory_stand` pro
+  Paar-Fingerabdruck gespeichert (`rounds`, `best`) und im End-Dialog angezeigt — zugleich
+  Grundlage für den MyMemory-Lernstand in MyPath.
 - **Gemeinsame Ablage** (21.10.2026): Namen, Ordner-Abgleich, Ordner-Aktionen samt
   Wächtern, ZIP, Download und Link-Kodierung kommen aus `design/js/my-ablage.js`
   (MySuite, Regeln in `design/ABLAGE.md`). Neue Datei- und Ordnernamen ohne Umlaute,

@@ -604,6 +604,9 @@
         longer: 'Länger',
         wins: (name) => `${name} gewinnt! 🎉`,
         draw: 'Unentschieden! 🤝',
+        movesCount: (n) => (n === 1 ? '1 Zug' : `${n} Züge`),
+        bestMoves: (n) => `Bestwert: ${n} Züge`,
+        newBest: 'Neuer Bestwert!',
         playAgain: 'Nochmal spielen',
         roundOpen: 'Ein Spiel läuft noch',
         roundHint: (found, total) => `${found} von ${total} Paaren gefunden`,
@@ -763,6 +766,9 @@
         longer: 'Longer',
         wins: (name) => `${name} wins! 🎉`,
         draw: "It's a draw! 🤝",
+        movesCount: (n) => (n === 1 ? '1 move' : `${n} moves`),
+        bestMoves: (n) => `Best: ${n} moves`,
+        newBest: 'New best!',
         playAgain: 'Play again',
         roundOpen: 'A game is still in progress',
         roundHint: (found, total) => `${found} of ${total} pairs found`,
@@ -2553,14 +2559,17 @@
     // Spielstand → Wert für den Speicher. `found` pro Paar: 0 = offen, sonst wer
     // es gefunden hat. Der Punktestand steht ausdrücklich dabei, obwohl er daraus
     // folgt: so prüft das Lesen, ob der Wert in sich stimmt.
-    const packRound = ({ id, title, pairs, cards, foundBy, turn, names }, now) => {
+    const packRound = ({ id, title, pairs, cards, foundBy, turn, names, moves }, now) => {
       const found = pairs.map((_, i) => foundBy[i] || 0);
+      const scores = [1, 2].map((n) => found.filter((f) => f === n).length);
+      const total = scores[0] + scores[1];
       return {
         v: ROUND_VERSION, at: now,
         memory: { id, title, print: pairsPrint(pairs) },
         players: 2, names: [names[1], names[2]],
         board: cards.map(cardCode),
-        found, scores: [1, 2].map((n) => found.filter((f) => f === n).length), turn,
+        found, scores, turn,
+        ...(Number.isInteger(moves) && moves >= total ? { moves } : {}),
       };
     };
 
@@ -2579,7 +2588,50 @@
       if (!Array.isArray(scores) || scores[0] !== count(1) || scores[1] !== count(2)) return null;
       if ((turn !== 1 && turn !== 2) || !count(0)) return null;
       const name = (i) => (Array.isArray(raw.names) && typeof raw.names[i] === 'string' ? raw.names[i].slice(0, NAME_MAX) : '');
-      return { board, found, scores, turn, names: [name(0), name(1)] };
+      const total = scores[0] + scores[1];
+      const moves = Number.isInteger(raw.moves) && raw.moves >= total ? raw.moves : total;
+      return { board, found, scores, turn, moves, names: [name(0), name(1)] };
+    };
+
+    // ---------- Gespielte Runden (für Bestwert und Lernstand in MyPath) ----------
+    // Pro Memory (Fingerabdruck der Paare, wie in mymemory_runde): Anzahl fertiger
+    // Runden und wenigste Züge. Keine Namen, kein Karteninhalt. Geschrieben wird
+    // erst beim letzten Paar, nicht während des Spiels.
+    const STAND_KEY = 'mymemory_stand';
+    const STAND_VERSION = 1;
+    const STAND_MAX = 500;
+    const readStand = (raw) => {
+      const sets = {};
+      if (raw && typeof raw === 'object' && raw.v === STAND_VERSION && raw.sets && typeof raw.sets === 'object') {
+        for (const [k, v] of Object.entries(raw.sets)) {
+          if (typeof k !== 'string' || !v || typeof v !== 'object') continue;
+          const rounds = Number.isInteger(v.rounds) && v.rounds > 0 ? v.rounds : 0;
+          const best = Number.isInteger(v.best) && v.best > 0 ? v.best : 0;
+          const at = typeof v.at === 'number' && Number.isFinite(v.at) ? v.at : 0;
+          if (rounds > 0) sets[k] = { rounds, best, at };
+        }
+      }
+      return { v: STAND_VERSION, sets };
+    };
+    const recordRound = (raw, pairs, moves, now) => {
+      const stand = readStand(raw);
+      const print = pairsPrint(pairs);
+      const prev = stand.sets[print];
+      const count = Math.max(pairs.length, Math.round(Number(moves) || 0));
+      const prevBest = prev?.best || 0;
+      const entry = {
+        rounds: (prev?.rounds || 0) + 1,
+        best: prevBest ? Math.min(prevBest, count) : count,
+        at: now,
+      };
+      stand.sets[print] = entry;
+      const keys = Object.keys(stand.sets);
+      if (keys.length > STAND_MAX) {
+        keys.sort((a, b) => (stand.sets[a].at || 0) - (stand.sets[b].at || 0))
+          .slice(0, keys.length - STAND_MAX)
+          .forEach((k) => { delete stand.sets[k]; });
+      }
+      return { stand, entry, prevBest };
     };
 
     // ---------- Das Memory-Spiel ----------
@@ -2630,6 +2682,9 @@
       // Gehört das gemerkte Spiel zu diesem hier? Nur dann darf «Neues Spiel» oder
       // das Spielende es wegräumen — sonst träfe es das Spiel eines anderen Memorys.
       const saved = useRef(false);
+      // Züge in der laufenden Runde (wird mitgespeichert, damit Fortsetzen weiterzählt)
+      const movesRef = useRef(0);
+      const [finishInfo, setFinishInfo] = useState(null);
       // Die Namen fürs Merken (eingebettet nie, s. EMBEDDED): der Timer unten
       // kennt nur die vom Aufdecken.
       const namesRef = useRef(names);
@@ -2637,8 +2692,8 @@
       // Gemerkt wird nach jedem fertigen Zug, nicht schon beim Öffnen: ein
       // unberührtes Feld ist nichts zum Fortsetzen und verdrängte nur das
       // angefangene Spiel eines anderen Memorys.
-      const keepRound = (found, turn) => {
-        writeLocal(ROUND_KEY, packRound({ ...memory, cards, foundBy: found, turn, names: EMBEDDED ? NO_NAMES : namesRef.current }, Date.now()));
+      const keepRound = (found, turn, moves) => {
+        writeLocal(ROUND_KEY, packRound({ ...memory, cards, foundBy: found, turn, moves, names: EMBEDDED ? NO_NAMES : namesRef.current }, Date.now()));
         saved.current = true;
       };
       // Ein zweiter Tab kann den Platz inzwischen mit seinem Spiel belegt haben
@@ -2658,6 +2713,7 @@
         setFoundBy(by);
         setCurrentPlayer(offer.turn);
         setScores({ player1: offer.scores[0], player2: offer.scores[1] });
+        movesRef.current = offer.moves;
         // In MyPath trägt der Stand keine Namen: was hier getippt ist, bleibt stehen
         if (!EMBEDDED) setNames({ 1: offer.names[0], 2: offer.names[1] });
         saved.current = true;
@@ -2726,6 +2782,8 @@
           // foundBy ist hier aktuell: es ändert sich nur in diesem Timer
           const found = { ...foundBy, [firstCard.pairId]: currentPlayer };
           timer = setTimeout(() => {
+            const nextMoves = movesRef.current + 1;
+            movesRef.current = nextMoves;
             setMatchedPairs(prev => [...prev, firstCard.pairId]);
             setFoundBy(found);
             setScores(prev => ({
@@ -2735,19 +2793,27 @@
             setFlippedCards([]);
             setIsChecking(false);
             window.mySpeicher?.versuch?.(true);
-            // Letztes Paar: fertig gespielt, es gibt nichts mehr fortzusetzen
-            if (Object.keys(found).length === allPairs.length) dropRound();
-            else keepRound(found, currentPlayer);
+            // Letztes Paar: fertig gespielt, Runde im Stand vermerken und Fortsetzen aufräumen
+            if (Object.keys(found).length === allPairs.length) {
+              dropRound();
+              const { stand, entry, prevBest } = recordRound(readLocal(STAND_KEY), allPairs, nextMoves, Date.now());
+              writeLocal(STAND_KEY, stand);
+              setFinishInfo({ moves: nextMoves, best: entry.best, isNewBest: Boolean(prevBest && nextMoves < prevBest) });
+            } else {
+              keepRound(found, currentPlayer, nextMoves);
+            }
           }, 1000);
         } else {
           // Kein Paar - Karten wieder umdrehen und Spieler wechseln
           timer = setTimeout(() => {
+            const nextMoves = movesRef.current + 1;
+            movesRef.current = nextMoves;
             const next = currentPlayer === 1 ? 2 : 1;
             setFlippedCards([]);
             setCurrentPlayer(next);
             setIsChecking(false);
             window.mySpeicher?.versuch?.(false);
-            keepRound(foundBy, next);
+            keepRound(foundBy, next, nextMoves);
           }, showTime * 1000); // gilt ab dem nächsten Zug, ein laufender läuft aus
         }
         return () => clearTimeout(timer);
@@ -2768,6 +2834,8 @@
 
       const resetGame = () => {
         dropRound(); // ein neues Spiel verwirft das gemerkte
+        movesRef.current = 0;
+        setFinishInfo(null);
         setCards(createCards());
         setFlippedCards([]);
         setMatchedPairs([]);
@@ -2892,7 +2960,7 @@
                       ? t('draw')
                       : t('wins', nameOf(scores.player1 > scores.player2 ? 1 : 2))}
                   </div>
-                  <div className="flex justify-around mb-6">
+                  <div className="flex justify-around mb-4">
                     {[1, 2].map((n) => (
                       <div key={n} className="text-center">
                         <div className="flex items-center justify-center gap-2 text-text-2 break-words">
@@ -2902,6 +2970,16 @@
                       </div>
                     ))}
                   </div>
+                  {finishInfo && (
+                    <p className="text-center text-sm text-text-2 mb-6 tabular-nums">
+                      {t('movesCount', finishInfo.moves)}
+                      {finishInfo.isNewBest
+                        ? ` · ${t('newBest')}`
+                        : finishInfo.best < finishInfo.moves
+                          ? ` · ${t('bestMoves', finishInfo.best)}`
+                          : ''}
+                    </p>
+                  )}
                   {/* Meist geht es danach mit einem anderen Memory weiter —
                       nochmals dasselbe ist die Ausnahme. */}
                   <div className="flex flex-col gap-2">

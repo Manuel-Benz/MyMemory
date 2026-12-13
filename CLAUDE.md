@@ -129,9 +129,10 @@ Deploy = `git push` auf `main` (GitHub Pages).
   fertigen Zug (Paar gefunden oder zwei Karten wieder verdeckt) merkt sich das Spiel seinen
   Stand, nie beim Öffnen, bei einer einzelnen Karte oder beim Fortsetzen: in MyPath geht jedes
   Schreiben an den Server. Genau ein Spiel, das neuere ersetzt das ältere. Wert:
-  `{ v: 1, at, memory: { id, title, print }, players: 2, names, board, found, scores, turn }` —
+  `{ v: 1, at, memory: { id, title, print }, players: 2, names, board, found, scores, turn, moves? }` —
   `id` wie die Route (`local=<id>`, `demo=<id>`), `print` = Fingerabdruck der Paare, `board` =
-  Karten in Feldreihenfolge als Zahl (2 × Paar, +1 = Antwort), `found` pro Paar 0/1/2. `names`
+  Karten in Feldreihenfolge als Zahl (2 × Paar, +1 = Antwort), `found` pro Paar 0/1/2, `moves` =
+  bisherige Züge (abwärtskompatibel optional). `names`
   nur eigenständig (bleiben im Browser); in MyPath immer leer und beim Fortsetzen nie aus dem
   Stand gelesen: MyPath speichert keine Namen, sie verlassen das Gerät nie. Passt
   ein Stand zum geöffneten Memory (gleiche Paare und gleiche id oder gleicher Titel, höchstens
@@ -142,6 +143,12 @@ Deploy = `git push` auf `main` (GitHub Pages).
   Eingebettet (`EMBEDDED`, einmal beim Laden aus `window.mySpeicher`) trägt der Stand keine Namen. Ändert sich das
   Format: `v` erhöhen. Der Schlüssel bleibt (MyPath nimmt nur `mymemory_…`, `[a-z0-9_]`, bis
   40 Zeichen).
+- **Gespielte Runden & Bestwert** (seit 2026-12-13, `mymemory_stand`, `readStand`/`recordRound`):
+  Erst beim Abschluss einer Runde (letztes Paar gefunden) vermerkt das Spiel pro Paar-Fingerabdruck
+  (`pairsPrint`) die Anzahl fertiger Runden (`rounds`) und die wenigsten Züge (`best`) unter
+  `{ v: 1, sets: { <print>: { rounds, best, at } } }` (höchstens 500 Einträge, keine Namen, kein
+  Karteninhalt). Der End-Dialog zeigt Züge und Bestwert; MyPath liest `mymemory_stand` (und
+  `mymemory_runde` für angefangene Runden) für den Modul-Lernstand und das Cockpit.
 - **Pause aus MyPath**: MyPath behält das Fenster im Hintergrund und meldet
   `{ mypath: 1, art: 'pause' | 'weiter' }`. Das Spiel hat keine Uhr und keinen Ton, nur die
   Aufdeckzeit: sie wartet während der Pause und läuft danach neu (nur eingebettet, nur

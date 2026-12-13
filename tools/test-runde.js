@@ -111,8 +111,16 @@ const T1 = STORE.memories[0];
     const big = Array.from({ length: 60 }, (_, i) => ({ question: 'Frage '.repeat(20) + i, answer: 'Antwort '.repeat(20) + i }));
     const bigCards = big.flatMap((p, i) => [{ pairId: i, type: 'question' }, { pairId: i, type: 'answer' }]);
     const bigRound = packRound({ id: 'local=' + 'x'.repeat(36), title: 'T'.repeat(60), pairs: big, cards: bigCards, foundBy: {}, turn: 1, names: { 1: 'N'.repeat(14), 2: 'N'.repeat(14) } }, now);
+    const s1 = recordRound(null, T1.pairs, 7, now);
+    const s2 = recordRound(s1.stand, T1.pairs, 5, now + 1000);
+    const s3 = recordRound(s2.stand, T1.pairs, 9, now + 2000);
     return {
       key: ROUND_KEY === KEY && /^[a-z0-9_]+$/.test(ROUND_KEY) && ROUND_KEY.length <= 40 && ROUND_KEY.startsWith('mymemory_'),
+      standKey: STAND_KEY === 'mymemory_stand' && /^[a-z0-9_]+$/.test(STAND_KEY) && STAND_KEY.length <= 40 && STAND_KEY.startsWith('mymemory_'),
+      stand: s1.entry.rounds === 1 && s1.entry.best === 7 && s1.prevBest === 0
+        && s2.entry.rounds === 2 && s2.entry.best === 5 && s2.prevBest === 7
+        && s3.entry.rounds === 3 && s3.entry.best === 5 && s3.prevBest === 5
+        && readStand(null).v === 1 && Object.keys(readStand({ v: 99, sets: { a: { rounds: 1 } } }).sets).length === 0,
       shape: r.v === 1 && r.at === now && r.players === 2 && r.memory.id === 'local=t1' && r.memory.title === 'Rechnen'
         && r.memory.print === pairsPrint(T1.pairs) && r.board.join() === '5,0,7,2,1,6,3,4' && r.found.join() === '2,0,1,2'
         && r.scores.join() === '1,2' && r.turn === 2 && r.names.join('|') === 'Anna|',
@@ -132,6 +140,8 @@ const T1 = STORE.memories[0];
     };
   }, { T1, KEY });
   check(pure.key, `Schlüssel «${KEY}» in der Form, die MyPath annimmt`);
+  check(pure.standKey, 'Schlüssel «mymemory_stand» in der Form, die MyPath annimmt');
+  check(pure.stand, 'recordRound/readStand: Runden und Bestwert (wenigste Züge)');
   check(pure.shape, 'packRound: Version, Zeit, Memory, Feld, Funde, Punkte, Zug, Namen');
   check(pure.noContent && pure.size < 2000, `Wert ohne Inhalt der Karten, 60 lange Paare = ${pure.size} Bytes`);
   check(pure.roundtrip, 'openRound liest den gepackten Stand wieder');
@@ -190,6 +200,9 @@ const T1 = STORE.memories[0];
   await g.pair();
   await page.getByText(/^Spiel beendet!$/).waitFor();
   check((await stored()) === null, 'Spielende: gemerktes Spiel entfernt');
+  const standDone = await page.evaluate(() => JSON.parse(localStorage.getItem('mymemory_stand')));
+  const standEntry = standDone && Object.values(standDone.sets || {})[0];
+  check(standDone?.v === 1 && standEntry?.rounds === 1 && standEntry?.best === turns + 2, `Spielende: mymemory_stand speichert 1 Runde und ${turns + 2} Züge`);
   await page.reload();
   await g.ready();
   await wait(300);
@@ -326,6 +339,10 @@ const T1 = STORE.memories[0];
   }
   const paare = await versuche();
   check(paare.length === after.found.filter(f => !f).length && paare.every(v => v === true), 'Fokus zählt auch das letzte Paar und keine alten Züge');
+  const standMsgs = await page.evaluate(() => window.nachrichten.filter((n) => n.art === 'schreibe' && n.schluessel === 'mymemory_stand'));
+  const embStand = standMsgs.length ? JSON.parse(standMsgs.at(-1).wert) : null;
+  const embEntry = embStand && Object.values(embStand.sets || {})[0];
+  check(standMsgs.length === 1 && embEntry?.rounds === 1 && embEntry?.best >= T1.pairs.length, 'eingebettet fertig gespielt: mymemory_stand einmal an MyPath gemeldet');
   check(!(await page.evaluate(() => JSON.stringify(window.nachrichten))).includes('Fremd'), 'ein hereingereichter Name geht auch nicht zurück an MyPath');
 
   check(errors.length === 0, `keine Fehler in der Konsole${errors.length ? ': ' + errors.join(' | ') : ''}`);
